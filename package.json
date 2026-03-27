@@ -1,0 +1,33 @@
+{
+  "name": "programming-workflow-helper",
+  "version": "1.0.0",
+  "description": "CNC Programming Workflow Navigator — visual workflow graph with linked Markdown documentation",
+  "main": "dist/server.js",
+  "scripts": {
+    "build:server": "esbuild src/server/index.ts --bundle --platform=node --format=cjs --outfile=dist/server.js --external:chokidar",
+    "build:client": "esbuild src/client/app.ts --bundle --outfile=dist/client/app.js && node -e \"require('fs').cpSync('src/client/index.html','dist/client/index.html');require('fs').cpSync('src/client/styles.css','dist/client/styles.css')\"",
+    "build": "npm run build:server && npm run build:client",
+    "dev": "npm run build && node dist/server.js ./sample-vault",
+    "start": "node dist/server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "chokidar": "^5.0.0",
+    "express": "^5.2.1",
+    "gray-matter": "^4.0.3",
+    "js-yaml": "^4.1.1",
+    "multer": "^2.1.1",
+    "ws": "^8.20.0"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.1.0",
+    "@types/node": "^25.5.0",
+    "@types/ws": "^8.18.1",
+    "esbuild": "^0.27.4",
+    "typescript": "^6.0.2"
+  }
+}

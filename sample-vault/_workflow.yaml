@@ -1,0 +1,232 @@
+# _workflow.yaml
+meta:
+  title: "CNC Programming Workflow"
+  version: "1.0"
+  description: "Four Pillars stone carving workflow"
+
+# Pillar definitions (used for color-coding)
+pillars:
+  orientation:
+    label: "\u2460 Part Orientation"
+    color: "#5ba4e6"
+  workholding:
+    label: "\u2461 Workholding"
+    color: "#5bc47a"
+  tooling:
+    label: "\u2462 Tooling"
+    color: "#e6c45b"
+  pattern:
+    label: "\u2463 Cutting Pattern"
+    color: "#d07ae0"
+
+# Node definitions
+nodes:
+  - id: start
+    label: "New Job Intake"
+
+  - id: material_check
+    label: "Material ID"
+
+  - id: orientation
+    label: "Part Orientation"
+    pillar: orientation
+
+  - id: single_setup
+    label: "Single Setup"
+    pillar: orientation
+
+  - id: multi_setup
+    label: "Multi-Setup"
+    pillar: orientation
+
+  - id: five_axis
+    label: "5-Axis Reorient"
+    pillar: orientation
+
+  - id: workholding
+    label: "Workholding"
+    pillar: workholding
+
+  - id: vacuum_table
+    label: "Vacuum Table"
+    pillar: workholding
+
+  - id: mechanical_clamp
+    label: "Mech. Clamps"
+    pillar: workholding
+
+  - id: epoxy_fixture
+    label: "Epoxy Fixture"
+    pillar: workholding
+
+  - id: custom_cradle
+    label: "Custom Cradle"
+    pillar: workholding
+
+  - id: tooling
+    label: "Tooling Selection"
+    pillar: tooling
+
+  - id: roughing_tools
+    label: "Roughing Tools"
+    pillar: tooling
+
+  - id: finishing_tools
+    label: "Finishing Tools"
+    pillar: tooling
+
+  - id: specialty_tools
+    label: "Specialty / Profile"
+    pillar: tooling
+
+  - id: tool_check
+    label: "Tool Availability?"
+    pillar: tooling
+
+  - id: cutting_pattern
+    label: "Cutting Pattern"
+    pillar: pattern
+
+  - id: two_d_paths
+    label: "2D / 2.5D Paths"
+    pillar: pattern
+
+  - id: three_d_rough
+    label: "3D Roughing"
+    pillar: pattern
+
+  - id: three_d_finish
+    label: "3D Finishing"
+    pillar: pattern
+
+  - id: five_axis_paths
+    label: "5-Axis Paths"
+    pillar: pattern
+
+  - id: simulate
+    label: "Simulate & Verify"
+
+  - id: program_output
+    label: "Generate G-code"
+
+# Layout layers (top to bottom)
+layers:
+  - [start]
+  - [material_check]
+  - [orientation]
+  - [single_setup, multi_setup, five_axis]
+  - [workholding]
+  - [vacuum_table, mechanical_clamp, epoxy_fixture, custom_cradle]
+  - [tooling]
+  - [roughing_tools, finishing_tools, specialty_tools]
+  - [tool_check]
+  - [cutting_pattern]
+  - [two_d_paths, three_d_rough, three_d_finish, five_axis_paths]
+  - [simulate]
+  - [program_output]
+
+# Edges
+edges:
+  # Intake flow
+  - from: start
+    to: material_check
+  - from: material_check
+    to: orientation
+
+  # Pillar 1 fan-out
+  - from: orientation
+    to: single_setup
+  - from: orientation
+    to: multi_setup
+  - from: orientation
+    to: five_axis
+
+  # Pillar 1 -> 2
+  - from: single_setup
+    to: workholding
+  - from: multi_setup
+    to: workholding
+  - from: five_axis
+    to: workholding
+
+  # Pillar 2 fan-out
+  - from: workholding
+    to: vacuum_table
+  - from: workholding
+    to: mechanical_clamp
+  - from: workholding
+    to: epoxy_fixture
+  - from: workholding
+    to: custom_cradle
+
+  # Pillar 2 -> 3
+  - from: vacuum_table
+    to: tooling
+  - from: mechanical_clamp
+    to: tooling
+  - from: epoxy_fixture
+    to: tooling
+  - from: custom_cradle
+    to: tooling
+
+  # Pillar 3 fan-out
+  - from: tooling
+    to: roughing_tools
+  - from: tooling
+    to: finishing_tools
+  - from: tooling
+    to: specialty_tools
+
+  # Pillar 3 converge
+  - from: roughing_tools
+    to: tool_check
+  - from: finishing_tools
+    to: tool_check
+  - from: specialty_tools
+    to: tool_check
+
+  # Pillar 3 -> 4
+  - from: tool_check
+    to: cutting_pattern
+
+  # Pillar 4 fan-out
+  - from: cutting_pattern
+    to: two_d_paths
+  - from: cutting_pattern
+    to: three_d_rough
+  - from: cutting_pattern
+    to: three_d_finish
+  - from: cutting_pattern
+    to: five_axis_paths
+
+  # Pillar 4 -> verify
+  - from: two_d_paths
+    to: simulate
+  - from: three_d_rough
+    to: simulate
+  - from: three_d_finish
+    to: simulate
+  - from: five_axis_paths
+    to: simulate
+
+  # Output
+  - from: simulate
+    to: program_output
+
+  # Reiteration loops
+  - from: simulate
+    to: cutting_pattern
+    type: loop
+    label: "Toolpath issue"
+  - from: simulate
+    to: tooling
+    type: loop
+    label: "Tool reach issue"
+  - from: simulate
+    to: orientation
+    type: loop
+    label: "Access problem"
+  - from: tool_check
+    to: tooling
+    type: loop
+    label: "Tools unavailable"
