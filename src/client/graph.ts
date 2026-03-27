@@ -93,7 +93,7 @@ export class GraphRenderer {
       const mouseX = e.clientX - rect.left;
       const mouseY = e.clientY - rect.top;
 
-      const delta = e.deltaY > 0 ? 0.9 : 1.1;
+      const delta = e.deltaY > 0 ? 0.96 : 1.04;
       const newScale = Math.max(0.3, Math.min(3, this.scale * delta));
 
       // Zoom toward mouse position

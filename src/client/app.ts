@@ -131,7 +131,7 @@ class App {
       this.graphRenderer.render(this.visitedNodes, this.selectedNodeId);
       this.renderPillarLegend();
     }
-    if (this.selectedNodeId && this.panelRenderer) {
+    if (this.selectedNodeId && this.panelRenderer && !this.editor?.isOpen()) {
       this.selectNode(this.selectedNodeId);
     }
     this.updateFooter();

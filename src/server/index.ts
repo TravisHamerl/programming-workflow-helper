@@ -127,6 +127,17 @@ app.post("/api/docs/:nodeId", (req, res) => {
 
   try {
     fs.writeFileSync(filePath, content, "utf-8");
+    // Update in-memory docs immediately (don't wait for watcher)
+    const newDoc = parseDocument(filePath, vaultPath, assetIndex);
+    if (newDoc) {
+      if (!docs[nodeId]) docs[nodeId] = [];
+      docs[nodeId].push(newDoc);
+      docs[nodeId].sort((a, b) => {
+        if (a.primary !== b.primary) return a.primary ? -1 : 1;
+        if (a.order !== b.order) return a.order - b.order;
+        return a.title.localeCompare(b.title);
+      });
+    }
     const relPath = path.relative(vaultPath, filePath).replace(/\\/g, "/");
     res.status(201).json({ path: relPath });
   } catch (err) {
@@ -160,6 +171,19 @@ app.put("/api/docs/:nodeId/:filename", (req, res) => {
 
   try {
     fs.writeFileSync(filePath, content, "utf-8");
+    // Update in-memory docs immediately (don't wait for watcher)
+    const updatedDoc = parseDocument(filePath, vaultPath, assetIndex);
+    if (updatedDoc && docs[nodeId]) {
+      const idx = docs[nodeId].findIndex((d) => d.filename === filename);
+      if (idx !== -1) {
+        docs[nodeId][idx] = updatedDoc;
+        docs[nodeId].sort((a, b) => {
+          if (a.primary !== b.primary) return a.primary ? -1 : 1;
+          if (a.order !== b.order) return a.order - b.order;
+          return a.title.localeCompare(b.title);
+        });
+      }
+    }
     const relPath = path.relative(vaultPath, filePath).replace(/\\/g, "/");
     res.json({ path: relPath });
   } catch (err) {
@@ -198,6 +222,8 @@ app.post("/api/upload/:nodeId", upload.single("image"), (req, res) => {
     return;
   }
   const relPath = path.relative(path.join(vaultPath, "_assets"), req.file.path).replace(/\\/g, "/");
+  // Update asset index immediately so the image resolves on next doc parse
+  assetIndex.set(req.file.originalname, relPath);
   res.json({ url: `/assets/${relPath}`, filename: req.file.originalname });
 });
 

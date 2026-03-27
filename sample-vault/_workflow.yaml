@@ -2,7 +2,7 @@
 meta:
   title: "CNC Programming Workflow"
   version: "1.0"
-  description: "Four Pillars stone carving workflow"
+  description: "CNC stone carving programming"
 
 # Pillar definitions (used for color-coding)
 pillars:

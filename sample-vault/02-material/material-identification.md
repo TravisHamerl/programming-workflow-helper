@@ -11,7 +11,7 @@ tags: [material, stone]
 ## Why Material Matters
 
 Every stone type machines differently. Feed rates, tool selection, coolant strategy, and even workholding choices all depend on knowing exactly what material you're cutting.
-
+![[Screenshot 2026-03-14 150936.png]]
 ## Common Stone Types
 
 | Material | Hardness (Mohs) | Characteristics | Key Concerns |
@@ -43,4 +43,4 @@ Material identification directly affects your choices at every downstream step:
 
 > **Tip:** If you receive an unlabeled block, always do a test cut on a corner before committing to your full program. A 30-second test cut tells you more than 30 minutes of guessing.
 
-See also: [[Part Orientation]], [[Tooling Selection]]
+See also: [[Part Orientation]], [[Tooling Selection]]![[Screenshot 2026-03-16 090841.png]]

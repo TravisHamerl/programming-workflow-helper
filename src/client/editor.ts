@@ -46,6 +46,10 @@ export class EditorManager {
     }) as EventListener);
   }
 
+  isOpen(): boolean {
+    return this.state !== null;
+  }
+
   openCreate(node: GraphNode, existingDocs: ParsedDoc[], accentColor: string, pillarKey?: string) {
     const maxOrder = existingDocs.reduce((max, d) => Math.max(max, d.order), 0);
     this.state = {
